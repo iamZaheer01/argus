@@ -2,7 +2,7 @@
 
 A live, explainable fraud-detection system for a simulated UK bank: streaming features, a tuned LightGBM model, conformal approve / review / block decisions with error guarantees, TreeSHAP reason codes, and live drift monitoring. It has a working website where you can launch attacks and watch them get caught.
 
-**Live demo:** _add your Vercel URL here_ · **API:** _add your Render URL here_ · **Design:** [Figma file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
+**Live demo:** https://argus-fraud.vercel.app · **API:** https://argus-api-b77i.onrender.com · **Design:** [Figma file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
 
 ## Results (11 unseen test days: 131,687 payments, 611 fraud)
 
