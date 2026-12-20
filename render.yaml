@@ -1,0 +1,13 @@
+# Render Blueprint: free Docker web service for the Vigil API.
+services:
+  - type: web
+    name: vigil-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: VIGIL_CORS
+        value: "*"
+      - key: VIGIL_WARMUP_DAYS
+        value: "11"

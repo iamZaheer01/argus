@@ -262,9 +262,15 @@ def txn(txn_id: str):
     return r
 
 
+_drift_cache: dict = {"t": 0.0, "v": None}
+DRIFT_TTL = float(os.getenv("VIGIL_DRIFT_TTL", "8"))     # PSI over 12k rows is the heaviest call: share it
+
+
 @app.get("/api/drift")
 def drift():
-    return bank.drift()
+    if _drift_cache["v"] is None or time.time() - _drift_cache["t"] > DRIFT_TTL:
+        _drift_cache["v"], _drift_cache["t"] = bank.drift(), time.time()
+    return _drift_cache["v"]
 
 
 class AttackIn(BaseModel):
