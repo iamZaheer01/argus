@@ -1,20 +1,48 @@
-# Argus: real-time payment fraud detection
+<p align="center">
+  <a href="https://argus-fraud.vercel.app"><img src="docs/img/banner.png" alt="Argus: real-time payment fraud detection that explains every decision" width="100%"></a>
+</p>
 
-[![CI](https://github.com/iamZaheer01/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/iamZaheer01/argus/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://argus-fraud.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/live_demo-argus--fraud.vercel.app-f7b83d?style=for-the-badge&labelColor=15191c"></a>
+  <a href="https://argus-api-b77i.onrender.com/docs"><img alt="API docs" src="https://img.shields.io/badge/API-OpenAPI_docs-6ebcfc?style=for-the-badge&labelColor=15191c"></a>
+  <a href="MODEL_CARD.md"><img alt="Model card" src="https://img.shields.io/badge/model_card-read-61cb7c?style=for-the-badge&labelColor=15191c"></a>
+</p>
 
-A live, explainable fraud-detection system:
+<p align="center">
+  <a href="https://github.com/iamZaheer01/argus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iamZaheer01/argus/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-Optuna--tuned-2b6cb0">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-WebSocket-009688?logo=fastapi&logoColor=white">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-9da2a8"></a>
+</p>
 
-- streaming features;
-- a tuned LightGBM model;
-- approve, review or block decisions with conformal error guarantees;
-- plain-language reasons for every score (TreeSHAP);
-- live drift monitoring.
+<p align="center">
+  <b>96.1%</b> of fraud caught &nbsp;·&nbsp; <b>65%</b> alert precision &nbsp;·&nbsp; <b>p99 33 ms</b> per payment &nbsp;·&nbsp; <b>PR-AUC 0.787</b> on 284,807 real card payments
+</p>
 
-It runs on a simulated UK bank and is benchmarked on 284,807 real card payments. The working website lets you launch attacks and watch them get caught.
+---
 
-**[Live demo](https://argus-fraud.vercel.app)**, **[API docs](https://argus-api-b77i.onrender.com/docs)**, **[Model card](MODEL_CARD.md)**, **[Figma](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)**
+Argus is a live, explainable fraud-detection system. It scores every payment of a simulated UK bank as it happens, decides approve, review or block with **conformal error guarantees**, gives a **plain-language reason** for every score, and watches itself for **drift** when the true labels arrive. The website is the system running: launch an attack and watch it get caught.
 
-![Live monitor: the ledger, the risk stream and the attack panel](docs/img/live.png)
+<p align="center">
+  <a href="https://argus-fraud.vercel.app"><img src="docs/img/demo.gif" alt="A card-testing attack is launched; the risk chart spikes red and the fraud is blocked in real time" width="100%"></a>
+  <br><sub>A card-testing attack launched on the live site: the risk chart spikes and the fraud is blocked as it streams in.</sub>
+</p>
+
+<details>
+<summary><b>Contents</b></summary>
+
+- [Results](#results-11-unseen-test-days-131687-payments-611-fraud)
+- [Results on real card payments](#results-on-real-card-payments-ulb--worldline-284807-payments-492-fraud)
+- [Speed](#speed)
+- [What makes it more than a notebook](#what-makes-it-more-than-a-notebook)
+- [Architecture](#architecture)
+- [Run locally](#run-locally)
+- [Deploy](#deploy)
+- [Figma design file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
+
+</details>
 
 ## Results (11 unseen test days: 131,687 payments, 611 fraud)
 
@@ -79,15 +107,31 @@ It's tested on the last 9.6 hours (73,766 payments, 98 fraud) against logistic r
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    SIM["Agent-based bank simulator<br/>customers, merchants, fraud rings"] --> FE["FeatureEngine<br/>35 streaming features"]
+    FE --> M["LightGBM<br/>+ isotonic calibration"]
+    M --> CP{"Conformal policy"}
+    CP -->|approve| A(["Approve"])
+    CP -->|review| R(["Review queue"])
+    CP -->|block| B(["Block"])
+    M --> SH["TreeSHAP<br/>reason codes"]
+    LBL["Delayed labels<br/>(chargebacks)"] --> DR["Drift monitor<br/>PSI + guarantee coverage"]
+    CP --> DR
+    subgraph API["FastAPI · asyncio clock ×60"]
+      FE
+      M
+      CP
+      SH
+      DR
+    end
+    API -- "WebSocket /ws/stream" --> WEB["Next.js 16 dashboard<br/>Live · Alerts · Model · Drift · Playground"]
+    WEB -- "/api/attack · /api/score" --> API
 ```
-simulator (agent-based bank) ─► FeatureEngine (35 streaming features) ─► LightGBM + isotonic calibration
-                                                                           │
-                       conformal policy ◄──────────────────────────────────┘
-                              │
-FastAPI: asyncio clock ×60, WebSocket /ws/stream, /api/score, /api/attack, /api/drift, delayed label reveal
-                              │
-Next.js 16 + Tailwind 4 dashboard: Live monitor · Alerts · Model · Drift · Playground · How it works
-```
+
+The training set is built by replaying history through the **same** `FeatureEngine` the API serves with, so training and serving can't drift apart.
+
+![Live monitor: the ledger, the risk stream and the attack panel](docs/img/live.png)
 
 ## Run locally
 
