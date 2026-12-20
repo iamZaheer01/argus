@@ -56,6 +56,7 @@ class LiveBank:
         self.clients: set[WebSocket] = set()
         self.tps = deque(maxlen=40)
         self.last_attack_real = 0.0
+        self.errors, self.last_error = 0, None
         self.started_real = None
         self.sim_start = WARMUP_DAYS * DAY + 10 * HOUR      # go live at 10:00, when the bank is busy
 
@@ -210,7 +211,10 @@ async def run_loop():
                 for ws in dead:
                     bank.clients.discard(ws)
         except Exception as e:  # keep the stream alive whatever happens
-            print("[argus] loop error:", repr(e))
+            import traceback
+            bank.errors += 1
+            bank.last_error = traceback.format_exc()[-1500:]
+            print("[argus] loop error:", repr(e), flush=True)
         await asyncio.sleep(TICK)
 
 
@@ -232,7 +236,8 @@ app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ARGUS_CORS", "*").sp
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "sim_time": bank.sim_iso(bank.sim_now()), "txns": bank.totals["txns"]}
+    return {"ok": True, "sim_time": bank.sim_iso(bank.sim_now()), "txns": bank.totals["txns"],
+            "loop_errors": bank.errors, "last_error": bank.last_error}
 
 
 @app.get("/api/metrics")

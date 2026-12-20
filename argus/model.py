@@ -23,41 +23,47 @@ def reason_text(f: str, v) -> str:
     """Turn a feature + its value into language an analyst (or customer) understands."""
     nan = v is None or (isinstance(v, float) and math.isnan(v))
     texts = {
-        "device_known": "Payment from a device this customer has never used" if v == 0 else "",
-        "device_n_customers_7d": f"Device also used by {int(v)} other account(s) this week" if not nan and v else "",
-        "payee_new": "First ever payment to this payee" if v == 1 else "",
-        "payee_senders_24h": f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} in 24h" if not nan else "",
-        "payee_senders_7d": f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} this week" if not nan else "",
-        "payee_account_age_days": f"Payee account is only {int(v)} days old" if not nan and v < 120 else "",
-        "cop_result": {"no_match": "Payee name does NOT match the account (Confirmation of Payee)",
+        "device_known": lambda: "Payment from a device this customer has never used" if v == 0 else "",
+        "device_n_customers_7d": lambda: f"Device also used by {int(v)} other account(s) this week" if not nan and v else "",
+        "payee_new": lambda: "First ever payment to this payee" if v == 1 else "",
+        "payee_senders_24h": lambda: f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} in 24h" if not nan else "",
+        "payee_senders_7d": lambda: f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} this week" if not nan else "",
+        "payee_account_age_days": lambda: f"Payee account is only {int(v)} days old" if not nan and v < 120 else "",
+        "cop_result": lambda: {"no_match": "Payee name does NOT match the account (Confirmation of Payee)",
                        "close_match": "Payee name is only a close match"}.get(str(v), ""),
-        "small_txn_1h": f"{int(v)} tiny online payments in the last hour (card-testing pattern)" if not nan else "",
-        "distinct_merchants_1h": f"{int(v)} different merchants in the last hour" if not nan else "",
-        "ip_foreign": "Connection from outside the customer's usual country" if v == 1 else "",
-        "ip_country_new": "First time seen from this country" if v == 1 else "",
-        "speed_kmh": f"Implied travel speed {v:,.0f} km/h since last payment" if not nan else "",
-        "km_from_home": f"{v:,.0f} km from the customer's usual area" if not nan else "",
-        "amount_z": f"Amount is {v:.1f} std above this customer's normal" if not nan and v > 0.5 else "",
-        "amount_to_max_transfer": f"{v:.1f}x the customer's largest previous transfer" if not nan else "",
-        "amount_to_max_7d": f"{v:.1f}x the customer's largest payment this week" if not nan else "",
-        "amount": f"High amount ({_fmt_money(v)})" if not nan else "",
-        "log_amount": f"High amount ({_fmt_money(math.exp(v))})" if not nan else "",
-        "payee_inflow_24h": f"Payee received {_fmt_money(v)} from other customers in 24h" if not nan and v else "",
-        "cust_amt_sum_24h": f"{_fmt_money(v)} spent in the last 24h" if not nan else "",
-        "cust_transfers_7d": f"{int(v)} transfers this week" if not nan else "",
-        "is_night": "Night-time activity (00:00-06:00)" if v == 1 else "",
-        "hour": f"Unusual time of day ({int(v):02d}:00)" if not nan else "",
-        "category_first_time": "First purchase in this category" if v == 1 else "",
-        "category": f"Merchant category: {str(v).replace('_', ' ')}",
-        "channel": f"Channel: {str(v).replace('_', ' ')}",
-        "cust_txn_1h": f"{int(v)} payments in the last hour (velocity)" if not nan else "",
-        "cust_txn_24h": f"{int(v)} payments in the last 24h" if not nan else "",
-        "cust_new_payees_24h": f"{int(v)} new payees added in 24h" if not nan else "",
-        "log_secs_since_last": "Rapid succession of payments" if not nan and v < 6 else "",
-        "cust_history_len": "Little history on this account" if not nan and v < 20 else "",
-        "device_age_days": f"Device first seen {v:.1f} days ago" if not nan and v < 7 else "",
+        "small_txn_1h": lambda: f"{int(v)} tiny online payments in the last hour (card-testing pattern)" if not nan else "",
+        "distinct_merchants_1h": lambda: f"{int(v)} different merchants in the last hour" if not nan else "",
+        "ip_foreign": lambda: "Connection from outside the customer's usual country" if v == 1 else "",
+        "ip_country_new": lambda: "First time seen from this country" if v == 1 else "",
+        "speed_kmh": lambda: f"Implied travel speed {v:,.0f} km/h since last payment" if not nan else "",
+        "km_from_home": lambda: f"{v:,.0f} km from the customer's usual area" if not nan else "",
+        "amount_z": lambda: f"Amount is {v:.1f} std above this customer's normal" if not nan and v > 0.5 else "",
+        "amount_to_max_transfer": lambda: f"{v:.1f}x the customer's largest previous transfer" if not nan else "",
+        "amount_to_max_7d": lambda: f"{v:.1f}x the customer's largest payment this week" if not nan else "",
+        "amount": lambda: f"High amount ({_fmt_money(v)})" if not nan else "",
+        "log_amount": lambda: f"High amount ({_fmt_money(math.exp(v))})" if not nan else "",
+        "payee_inflow_24h": lambda: f"Payee received {_fmt_money(v)} from other customers in 24h" if not nan and v else "",
+        "cust_amt_sum_24h": lambda: f"{_fmt_money(v)} spent in the last 24h" if not nan else "",
+        "cust_transfers_7d": lambda: f"{int(v)} transfers this week" if not nan else "",
+        "is_night": lambda: "Night-time activity (00:00-06:00)" if v == 1 else "",
+        "hour": lambda: f"Unusual time of day ({int(v):02d}:00)" if not nan else "",
+        "category_first_time": lambda: "First purchase in this category" if v == 1 else "",
+        "category": lambda: f"Merchant category: {str(v).replace('_', ' ')}",
+        "channel": lambda: f"Channel: {str(v).replace('_', ' ')}",
+        "cust_txn_1h": lambda: f"{int(v)} payments in the last hour (velocity)" if not nan else "",
+        "cust_txn_24h": lambda: f"{int(v)} payments in the last 24h" if not nan else "",
+        "cust_new_payees_24h": lambda: f"{int(v)} new payees added in 24h" if not nan else "",
+        "log_secs_since_last": lambda: "Rapid succession of payments" if not nan and v < 6 else "",
+        "cust_history_len": lambda: "Little history on this account" if not nan and v < 20 else "",
+        "device_age_days": lambda: f"Device first seen {v:.1f} days ago" if not nan and v < 7 else "",
     }
-    return texts.get(f, f.replace("_", " "))
+    make = texts.get(f)
+    if make is None:
+        return f.replace("_", " ")
+    try:                       # only build the message for this feature
+        return make()
+    except (TypeError, ValueError):
+        return f.replace("_", " ")
 
 
 class Scorer:
