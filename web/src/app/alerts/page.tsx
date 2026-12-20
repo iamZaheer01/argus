@@ -27,7 +27,7 @@ export default function Alerts() {
 
   return (
     <>
-      <PageHeader title="Alerts" subtitle="Everything Vigil sent to review or blocked, with the real outcome once the label arrives."
+      <PageHeader title="Alerts" subtitle="Everything Argus sent to review or blocked, with the real outcome once the label arrives."
         right={labelled.length > 0 && <Pill tone="brand">{tp} of {labelled.length} confirmed fraud</Pill>} />
       {offline && <Offline />}
       {s && Object.keys(s.by_type).length > 0 && (

@@ -1,13 +1,13 @@
-# Render Blueprint: free Docker web service for the Vigil API.
+# Render Blueprint: free Docker web service for the Argus API.
 services:
   - type: web
-    name: vigil-api
+    name: argus-api
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
-      - key: VIGIL_CORS
+      - key: ARGUS_CORS
         value: "*"
-      - key: VIGIL_WARMUP_DAYS
+      - key: ARGUS_WARMUP_DAYS
         value: "11"

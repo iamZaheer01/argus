@@ -1,6 +1,6 @@
 """Build the training dataset by replaying the simulated world through the feature engine.
 
-    python -m vigil.data --days 75 --warmup 10
+    python -m argus.data --days 75 --warmup 10
 """
 from __future__ import annotations
 

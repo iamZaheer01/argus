@@ -1,12 +1,12 @@
-# Vigil · real-time payment fraud detection
+# Argus · real-time payment fraud detection
 
 A live, explainable fraud-detection system for a simulated UK bank: streaming features, a tuned LightGBM model, conformal approve / review / block decisions with error guarantees, TreeSHAP reason codes, and live drift monitoring. It has a working website where you can launch attacks and watch them get caught.
 
-**Live demo:** _add your Vercel URL here_ · **API:** _add your Hugging Face Space URL here_ · **Design:** Figma file "Vigil — Fraud Detection Dashboard"
+**Live demo:** _add your Vercel URL here_ · **API:** _add your Render URL here_ · **Design:** [Figma file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
 
 ## Results (11 unseen test days: 131,687 payments, 611 fraud)
 
-| | Hand-written rules | **Vigil** |
+| | Hand-written rules | **Argus** |
 |---|---|---|
 | Fraud caught | 50.1% | **96.1%** |
 | Fraud £ stopped | 75.6% | **97.0%** |
@@ -47,8 +47,8 @@ Next.js 16 + Tailwind 4 dashboard: Live monitor · Alerts · Model · Drift · P
 
 ```bash
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Windows; use .venv/bin on macOS/Linux
-python -m vigil.data                 # ~780k simulated payments -> data/transactions.parquet
-python -m vigil.train --trials 12    # Optuna + LightGBM + calibration + conformal -> artifacts/
+python -m argus.data                 # ~780k simulated payments -> data/transactions.parquet
+python -m argus.train --trials 12    # Optuna + LightGBM + calibration + conformal -> artifacts/
 python -m pytest tests               # leakage and determinism tests
 uvicorn api.main:app --port 8000
 cd web && npm install && npm run dev # http://localhost:3000
@@ -56,7 +56,7 @@ cd web && npm install && npm run dev # http://localhost:3000
 
 ## Deploy
 
-- **API:** Docker on Hugging Face Spaces (`deploy/space/`), or any container host (`Dockerfile`).
-- **Web:** Vercel, with `NEXT_PUBLIC_VIGIL_API` set to the API URL.
+- **API:** Render free web service from `render.yaml` (Docker), or any container host (`Dockerfile`).
+- **Web:** Vercel, with `NEXT_PUBLIC_ARGUS_API` set to the API URL.
 
 All data is synthetic. No real customer data is used anywhere.

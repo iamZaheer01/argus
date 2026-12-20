@@ -1,4 +1,4 @@
-"""Vigil real-time scoring service.
+"""Argus real-time scoring service.
 
 Runs a live simulated bank: transactions stream in, the shared FeatureEngine
 computes features, the model scores them, and results go out over WebSocket.
@@ -20,14 +20,14 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from vigil.drift import feature_psi, level
-from vigil.features import FEATURES, FeatureEngine
-from vigil.model import ART, Scorer
-from vigil.simulator import DAY, FRAUD_TYPES, HOUR, SimConfig, World
+from argus.drift import feature_psi, level
+from argus.features import FEATURES, FeatureEngine
+from argus.model import ART, Scorer
+from argus.simulator import DAY, FRAUD_TYPES, HOUR, SimConfig, World
 
-SPEED = float(os.getenv("VIGIL_SPEED", "60"))          # simulated seconds per real second
-WARMUP_DAYS = float(os.getenv("VIGIL_WARMUP_DAYS", "14"))   # >= training warm-up, so history-based features are settled
-LABEL_DELAY = float(os.getenv("VIGIL_LABEL_DELAY_SIM_S", str(HOUR)))   # feedback arrives 1 sim-hour later
+SPEED = float(os.getenv("ARGUS_SPEED", "60"))          # simulated seconds per real second
+WARMUP_DAYS = float(os.getenv("ARGUS_WARMUP_DAYS", "14"))   # >= training warm-up, so history-based features are settled
+LABEL_DELAY = float(os.getenv("ARGUS_LABEL_DELAY_SIM_S", str(HOUR)))   # feedback arrives 1 sim-hour later
 SIM_EPOCH = datetime(2026, 12, 1, tzinfo=timezone.utc)
 TICK = 0.25
 
@@ -73,7 +73,7 @@ class LiveBank:
             chunk = feats[i:i + 1000]
             for f, s in zip(chunk, self.scorer.score(chunk, top_k=0)):
                 self.window.append((f, s["risk"]))
-        print(f"[vigil] warm-up: {n:,} historical txns replayed in {time.time() - t0:.1f}s")
+        print(f"[argus] warm-up: {n:,} historical txns replayed in {time.time() - t0:.1f}s")
         self.started_real = time.time()
 
     def sim_now(self) -> float:
@@ -210,7 +210,7 @@ async def run_loop():
                 for ws in dead:
                     bank.clients.discard(ws)
         except Exception as e:  # keep the stream alive whatever happens
-            print("[vigil] loop error:", repr(e))
+            print("[argus] loop error:", repr(e))
         await asyncio.sleep(TICK)
 
 
@@ -224,9 +224,9 @@ async def lifespan(app: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="Vigil API", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="Argus API", version="0.1.0", lifespan=lifespan,
               description="Real-time payment fraud detection: live scoring, explanations, drift.")
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv("VIGIL_CORS", "*").split(","),
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ARGUS_CORS", "*").split(","),
                    allow_methods=["*"], allow_headers=["*"])
 
 
@@ -263,7 +263,7 @@ def txn(txn_id: str):
 
 
 _drift_cache: dict = {"t": 0.0, "v": None}
-DRIFT_TTL = float(os.getenv("VIGIL_DRIFT_TTL", "8"))     # PSI over 12k rows is the heaviest call: share it
+DRIFT_TTL = float(os.getenv("ARGUS_DRIFT_TTL", "8"))     # PSI over 12k rows is the heaviest call: share it
 
 
 @app.get("/api/drift")

@@ -15,13 +15,13 @@ export default function ModelPage() {
   if (err) return <><PageHeader title="Model performance" subtitle="Offline evaluation" /><Offline /></>;
   if (!m) return <PageHeader title="Model performance" subtitle="Loading…" />;
 
-  const v = m.vigil_policy, r = m.rules_baseline, all = m.approve_all.cost.total;
+  const v = m.argus_policy, r = m.rules_baseline, all = m.approve_all.cost.total;
   const test = m.data.test;
   const W = 420, H = 260, P = 36;
   const px = (x: number) => P + x * (W - P - 8), py = (y: number) => H - P - y * (H - P - 8);
   const pr = [...m.curves.pr].sort((a, b) => a.recall - b.recall);
   const path = pr.map((p, i) => `${i ? "L" : "M"}${px(p.recall).toFixed(1)},${py(p.precision).toFixed(1)}`).join(" ");
-  const costs = [["Approve everything", all, "bg-fg-3"], ["Hand-written rules", r.cost.total, "bg-warn"], ["Vigil", v.cost.total, "bg-brand"]] as const;
+  const costs = [["Approve everything", all, "bg-fg-3"], ["Hand-written rules", r.cost.total, "bg-warn"], ["Argus", v.cost.total, "bg-brand"]] as const;
   const maxCost = Math.max(...costs.map((c) => c[1]));
   const fi = m.feature_importance.slice(0, 10);
   const maxGain = fi[0]?.gain || 1;
@@ -54,7 +54,7 @@ export default function ModelPage() {
             <circle cx={px(r.fraud_caught_rate)} cy={py(r.alert_precision)} r={6} fill="#ffb020" />
             <text x={px(r.fraud_caught_rate) + 10} y={py(r.alert_precision) + 4} className="fill-warn text-[11px]">rules</text>
             <circle cx={px(v.fraud_caught_rate)} cy={py(v.alert_precision)} r={6} fill="#7c5cff" stroke="#e8edf3" strokeWidth={2} />
-            <text x={px(v.fraud_caught_rate) - 10} y={py(v.alert_precision) - 10} textAnchor="end" className="fill-fg text-[11px]">Vigil policy</text>
+            <text x={px(v.fraud_caught_rate) - 10} y={py(v.alert_precision) - 10} textAnchor="end" className="fill-fg text-[11px]">Argus policy</text>
           </svg>
         </Panel>
 

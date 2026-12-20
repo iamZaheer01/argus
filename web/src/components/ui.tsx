@@ -103,7 +103,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   );
 }
 
-export function Offline({ what = "the Vigil API" }: { what?: string }) {
+export function Offline({ what = "the Argus API" }: { what?: string }) {
   return (
     <div className="rounded-[14px] border border-warn/40 bg-warn-soft px-4 py-3 text-[13px] text-warn">
       Can&apos;t reach {what}. Start it with <code className="font-mono">uvicorn api.main:app --port 8000</code>, then this page reconnects on its own.

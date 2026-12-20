@@ -71,7 +71,7 @@
       "first_party": 0.0
     }
   },
-  "vigil_policy": {
+  "argus_policy": {
     "fraud_caught_rate": 0.9607201309328969,
     "fraud_amount_caught_rate": 0.97031261907508,
     "review_rate": 0.0018225033602405705,

@@ -23,7 +23,7 @@ export function Sidebar() {
         <span className="grid size-[30px] place-items-center rounded-md bg-brand">
           <ShieldAlert size={18} strokeWidth={2} />
         </span>
-        <span className="text-xl font-semibold tracking-[-0.01em]">Vigil</span>
+        <span className="text-xl font-semibold tracking-[-0.01em]">Argus</span>
         <Pill tone="brand">demo</Pill>
       </Link>
       <nav className="flex flex-col gap-1">

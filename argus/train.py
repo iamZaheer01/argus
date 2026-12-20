@@ -1,6 +1,6 @@
-"""Train, calibrate and evaluate the Vigil fraud model.
+"""Train, calibrate and evaluate the Argus fraud model.
 
-    python -m vigil.train [--trials 20]
+    python -m argus.train [--trials 20]
 
 Splits are by time, never random (random splits leak the future and inflate scores):
     train  days 10-49 | val 50-57 (tuning, early stopping) | calib 58-63 | test 64-74
@@ -188,7 +188,7 @@ def main(trials: int = 20):
                   "best_params": study.best_params, "n_trees": int(n_iter)},
         "rules_baseline": {"pr_auc_equiv_precision": float(y[rules == 1].mean()) if rules.sum() else 0.0,
                            **policy_report(te, rules)},
-        "vigil_policy": policy_report(te, action),
+        "argus_policy": policy_report(te, action),
         "approve_all": {"cost": money(te, np.zeros(len(te), dtype=int))},
         "conformal": {"alpha_fraud": ALPHA_FRAUD, "alpha_legit": ALPHA_LEGIT,
                       "t_review": t_review, "t_block": t_block,
@@ -223,15 +223,15 @@ def main(trials: int = 20):
     (ART / "reference.json").write_text(json.dumps(reference_profile(s["train"], p["train"])))
     (ART / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
-    vp, rb = metrics["vigil_policy"], metrics["rules_baseline"]
+    vp, rb = metrics["argus_policy"], metrics["rules_baseline"]
     print(f"\nTEST  ROC-AUC {metrics['model']['roc_auc']:.4f}  PR-AUC {metrics['model']['pr_auc']:.4f}  "
           f"recall@1%FPR {metrics['model']['recall_at_1pct_fpr']:.3f}")
-    print(f"Vigil: caught {vp['fraud_caught_rate']:.1%} of fraud ({vp['fraud_amount_caught_rate']:.1%} of £), "
+    print(f"Argus: caught {vp['fraud_caught_rate']:.1%} of fraud ({vp['fraud_amount_caught_rate']:.1%} of £), "
           f"review {vp['review_rate']:.2%}, block {vp['block_rate']:.2%}, alert precision {vp['alert_precision']:.1%}")
     print(f"Rules: caught {rb['fraud_caught_rate']:.1%} of fraud, flag rate {rb['review_rate']:.2%}, "
           f"alert precision {rb['alert_precision']:.1%}")
     print(f"Cost (GBP)  approve-all {metrics['approve_all']['cost']['total']:,}  rules {rb['cost']['total']:,}  "
-          f"vigil {vp['cost']['total']:,}")
+          f"argus {vp['cost']['total']:,}")
     print(f"by type: {vp['by_type']}")
     print(f"conformal check (test): fraud auto-approved {metrics['conformal']['test_fraud_auto_approved']:.1%} "
           f"(target <= {ALPHA_FRAUD:.0%}), legit auto-blocked {metrics['conformal']['test_legit_auto_blocked']:.3%} "

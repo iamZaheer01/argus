@@ -1,8 +1,8 @@
 """Guards for the two bugs that quietly ruin fraud models: leakage and train/serve skew."""
 import math
 
-from vigil.features import FEATURES, FeatureEngine
-from vigil.simulator import DAY, SimConfig, World
+from argus.features import FEATURES, FeatureEngine
+from argus.simulator import DAY, SimConfig, World
 
 
 def _txn(**kw):

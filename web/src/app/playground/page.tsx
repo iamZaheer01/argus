@@ -69,7 +69,7 @@ export default function Playground() {
 
   return (
     <>
-      <PageHeader title="Playground" subtitle="Craft a payment for a real simulated customer and see how Vigil decides, and why." />
+      <PageHeader title="Playground" subtitle="Craft a payment for a real simulated customer and see how Argus decides, and why." />
       {offline && <Offline />}
       <div className="grid flex-1 gap-6 xl:grid-cols-[520px_1fr]">
         <Panel title="Payment" bodyClass="px-6 pb-6 flex flex-col gap-[18px]">
@@ -119,7 +119,7 @@ export default function Playground() {
           </div>
         </Panel>
 
-        <Panel title="Vigil's decision" right={ms != null && <span className="font-mono text-xs text-fg-3">round trip {ms.toFixed(0)} ms</span>} bodyClass="px-6 pb-6 flex flex-col gap-[18px]">
+        <Panel title="Argus's decision" right={ms != null && <span className="font-mono text-xs text-fg-3">round trip {ms.toFixed(0)} ms</span>} bodyClass="px-6 pb-6 flex flex-col gap-[18px]">
           {err && <p className="text-[13px] text-warn">{err}</p>}
           {!res ? <p className="text-[13px] text-fg-3">Pick a preset or build your own, then hit <span className="text-fg">Score payment</span>.</p> : (<>
             <div className="flex flex-col gap-2.5 rounded-[14px] bg-raised p-[18px]">

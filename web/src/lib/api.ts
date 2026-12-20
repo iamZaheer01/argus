@@ -1,4 +1,4 @@
-export const API = (process.env.NEXT_PUBLIC_VIGIL_API ?? "http://localhost:8000").replace(/\/$/, "");
+export const API = (process.env.NEXT_PUBLIC_ARGUS_API ?? "http://localhost:8000").replace(/\/$/, "");
 export const WS_URL = API.replace(/^http/, "ws") + "/ws/stream";
 
 export type Decision = "approve" | "review" | "block";
@@ -74,7 +74,7 @@ export interface Metrics {
   data: Record<string, { rows: number; fraud: number; days: number[] }>;
   model: { roc_auc: number; pr_auc: number; recall_at_1pct_fpr: number; recall_at_0_1pct_fpr: number; brier: number; n_trees: number };
   rules_baseline: PolicyReport;
-  vigil_policy: PolicyReport;
+  argus_policy: PolicyReport;
   approve_all: { cost: PolicyReport["cost"] };
   conformal: { alpha_fraud: number; alpha_legit: number; t_review: number; t_block: number;
     test_fraud_auto_approved: number; test_legit_auto_blocked: number };

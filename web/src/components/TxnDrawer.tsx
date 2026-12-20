@@ -74,7 +74,7 @@ export function TxnDrawer({ id, onClose, thresholds }: { id: string; onClose: ()
             </div>
 
             <section className="flex flex-col gap-3">
-              <div className="flex justify-between"><span className="label">{t.decision === "approve" ? "Strongest risk signals (outweighed)" : "Why Vigil flagged it"}</span><span className="font-mono text-xs text-fg-3">TreeSHAP · log-odds</span></div>
+              <div className="flex justify-between"><span className="label">{t.decision === "approve" ? "Strongest risk signals (outweighed)" : "Why Argus flagged it"}</span><span className="font-mono text-xs text-fg-3">TreeSHAP · log-odds</span></div>
               {t.reasons.length ? t.reasons.map((r) => <ReasonRow key={r.feature} r={r} max={max} />)
                 : <p className="text-[13px] text-fg-2">Nothing pushed the risk up: everything about this payment looks normal for this customer.</p>}
             </section>

@@ -7,7 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Vigil · Real-time payment fraud detection",
+  title: "Argus · Real-time payment fraud detection",
   description:
     "A live, explainable fraud detection system: streaming features, LightGBM, conformal decisions, SHAP reason codes and drift monitoring.",
 };

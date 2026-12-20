@@ -1,4 +1,4 @@
-"""Synthetic payments world for Vigil.
+"""Synthetic payments world for Argus.
 
 A UK-style digital bank with card payments and bank transfers. Legitimate
 customers have habits (categories, hours, devices, payees, travel). Fraud is
