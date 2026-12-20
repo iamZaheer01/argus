@@ -29,7 +29,7 @@ export default function ModelPage() {
 
   const v = m.argus_policy, r = m.rules_baseline, all = m.approve_all.cost.total;
   const test = m.data.test, days = test.days[1] - test.days[0];
-  const W = 420, H = 260, P = 36;
+  const W = 420, H = 260, P = 48;
   const px = (x: number) => P + x * (W - P - 8), py = (y: number) => H - P - y * (H - P - 8);
   const pr = [...m.curves.pr].sort((a, b) => a.recall - b.recall);
   const path = pr.map((p, i) => `${i ? "L" : "M"}${px(p.recall).toFixed(1)},${py(p.precision).toFixed(1)}`).join(" ");
@@ -67,7 +67,7 @@ export default function ModelPage() {
               </g>
             ))}
             <text x={px(0.5)} y={H - 4} textAnchor="middle" className="fill-muted text-[11px]">recall: share of fraud flagged</text>
-            <text x={12} y={py(0.5)} textAnchor="middle" transform={`rotate(-90 12 ${py(0.5)})`} className="fill-muted text-[11px]">precision</text>
+            <text x={9} y={py(0.5)} textAnchor="middle" transform={`rotate(-90 9 ${py(0.5)})`} className="fill-muted text-[11px]">precision</text>
             <path d={path} fill="none" stroke="var(--color-cool)" strokeWidth={2} />
             <circle cx={px(r.fraud_caught_rate)} cy={py(r.alert_precision)} r={5} fill="var(--color-muted)" />
             <text x={px(r.fraud_caught_rate) + 10} y={py(r.alert_precision) + 4} className="fill-ink-2 text-[11px]">hand-written rules</text>

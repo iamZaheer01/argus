@@ -8,6 +8,7 @@ import { TxnDrawer } from "@/components/TxnDrawer";
 import { Button, Chip, Offline, PageHeader, Panel, Reading } from "@/components/ui";
 import { gbp, num, pct, simClock } from "@/lib/format";
 import { useLive } from "@/lib/useLive";
+import type { Summary } from "@/lib/api";
 
 /** Live monitor: one reading leads, the ledger is the screen. */
 export default function LiveMonitor() {
@@ -40,7 +41,7 @@ export default function LiveMonitor() {
             context={s ? `${gbp(s.fraud_amount_missed, 0)} got through. Labels arrive one sim-hour after each payment, like a chargeback would.` : "Waiting for the first labels."} />
         </div>
         <Reading label={`Fraud caught, last ${s?.window_hours ?? 24} h`} value={pct(s?.recall)}
-          context={s ? `${s.fraud_caught} of ${s.fraud_seen} fraud payments` : "waiting for labels"} />
+          context={s ? caughtContext(s) : "waiting for labels"} />
         <Reading label="Alert precision" value={pct(s?.alert_precision)}
           context={s?.alert_precision ? `1 in ${(1 / s.alert_precision).toFixed(1)} alerts is real fraud` : "of flagged payments"} />
         <Reading label="Payments scored" value={s ? num(s.totals.txns) : "0"} context="since this stream started" />
@@ -67,4 +68,13 @@ export default function LiveMonitor() {
       <TxnDrawer id={selected} onClose={close} thresholds={s?.thresholds} />
     </>
   );
+}
+
+/** Overall recall, split when the held-out attack is in play: it is built to get through. */
+function caughtContext(s: Summary): string {
+  const novel = s.by_type?.crypto_cashout;
+  const base = `${s.fraud_caught} of ${s.fraud_seen} fraud payments`;
+  if (!novel?.n) return base;
+  const kn = s.fraud_seen - novel.n, kc = s.fraud_caught - novel.caught;
+  return `${base}. Known attacks ${kn ? Math.round((kc / kn) * 1000) / 10 : 0}%; the unseen crypto cash-out ${novel.caught} of ${novel.n}, which the Drift page flags.`;
 }
