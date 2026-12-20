@@ -1,0 +1,16 @@
+name: Keep the API awake
+
+# Render's free tier sleeps after 15 idle minutes. A light health check every 10 minutes keeps
+# the live demo warm. One always-on free service uses about 744 of the 750 free hours a month.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /api/health
+        run: curl -fsS --retry 4 --retry-delay 15 --max-time 90 https://argus-api-b77i.onrender.com/api/health
