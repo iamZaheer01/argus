@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Tokens mirror the Figma "Vigil" variable collection 1:1. */
+@theme {
+  --color-canvas: #07090d;
+  --color-surface: #0e131a;
+  --color-raised: #151c26;
+  --color-hover: #1b2430;
+  --color-line: #1f2935;
+  --color-line-strong: #2c3847;
+  --color-fg: #e8edf3;
+  --color-fg-2: #9aa6b5;
+  --color-fg-3: #5f6b7a;
+  --color-brand: #7c5cff;
+  --color-brand-soft: #211a45;
+  --color-ok: #2bd576;
+  --color-ok-soft: #0d2a1d;
+  --color-warn: #ffb020;
+  --color-warn-soft: #30230a;
+  --color-bad: #ff4d5e;
+  --color-bad-soft: #36111a;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+}
+
+.label {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes flash-in {
+  from { background-color: rgb(124 92 255 / 0.14); }
+  to { background-color: transparent; }
+}
+.row-new {
+  animation: flash-in 1.2s ease-out;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #1f2935; border-radius: 8px; border: 2px solid #07090d; }
