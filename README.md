@@ -1,8 +1,20 @@
-# Argus · real-time payment fraud detection
+# Argus: real-time payment fraud detection
 
-A live, explainable fraud-detection system for a simulated UK bank: streaming features, a tuned LightGBM model, conformal approve / review / block decisions with error guarantees, TreeSHAP reason codes, and live drift monitoring. It has a working website where you can launch attacks and watch them get caught.
+[![CI](https://github.com/iamZaheer01/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/iamZaheer01/argus/actions/workflows/ci.yml)
 
-**Live demo:** https://argus-fraud.vercel.app · **API:** https://argus-api-b77i.onrender.com · **Design:** [Figma file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
+A live, explainable fraud-detection system:
+
+- streaming features;
+- a tuned LightGBM model;
+- approve, review or block decisions with conformal error guarantees;
+- plain-language reasons for every score (TreeSHAP);
+- live drift monitoring.
+
+It runs on a simulated UK bank and is benchmarked on 284,807 real card payments. The working website lets you launch attacks and watch them get caught.
+
+**[Live demo](https://argus-fraud.vercel.app)**, **[API docs](https://argus-api-b77i.onrender.com/docs)**, **[Model card](MODEL_CARD.md)**, **[Figma](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)**
+
+![Live monitor: the ledger, the risk stream and the attack panel](docs/img/live.png)
 
 ## Results (11 unseen test days: 131,687 payments, 611 fraud)
 
@@ -21,6 +33,35 @@ Approving everything would cost £219,793.
   - fraud auto-approved: 3.9%, against a target of ≤ 10%;
   - good customers auto-blocked: 0.078%, against a target of ≤ 0.2%.
 
+## Results on real card payments (ULB / Worldline, 284,807 payments, 492 fraud)
+
+`python -m argus.benchmark_real` runs the same method on the public credit-card fraud dataset:
+
+- splits by time;
+- Optuna-tuned LightGBM;
+- calibration and conformal thresholds.
+
+It's tested on the last 9.6 hours (73,766 payments, 98 fraud) against logistic regression:
+
+| | Logistic regression | **Argus** |
+|---|---|---|
+| PR-AUC | 0.747 | **0.787** |
+| ROC-AUC | 0.951 | **0.971** |
+| Recall at 1% false positives | 84.7% | **85.7%** |
+| Recall at 0.1% false positives | 78.6% | **80.6%** |
+
+- **Ranking gain:** in a paired bootstrap, Argus has the higher PR-AUC in 92% of resamples. The 95% interval (−0.009 to +0.098) still touches zero: 98 test frauds can't settle it.
+- **Decision layer:** this is where two days of real data run out.
+  - The guarantee held: 5.1% of fraud auto-approved, against a 10% limit.
+  - But with only 38 fraud cases to calibrate on, keeping it means reviewing a quarter of all payments.
+  - The [model card](MODEL_CARD.md) explains this, and discloses the one change made after seeing a test number.
+
+## Speed
+
+- One payment end to end over HTTP takes **p50 13 ms, p99 33 ms**. That covers features, model, calibration and TreeSHAP reasons, measured while the simulation runs.
+- CI fails if p99 goes over 50 ms.
+- Scoring builds the model input as a NumPy matrix instead of a pandas DataFrame. That cut in-process scoring from about 40 ms to 5.6 ms, with predictions identical to the last digit.
+
 ## What makes it more than a notebook
 
 - **One feature engine for training and serving.** The training set is built by replaying history through the same `FeatureEngine` the API uses, so there's no train/serve skew. Every feature only sees the past, and unit tests enforce this.
@@ -30,6 +71,11 @@ Approving everything would cost £219,793.
 - **Decisions with guarantees.** Mondrian (class-conditional) split-conformal prediction on a held-out calibration week sets the review and block thresholds. There's no hand-picked cut-off.
 - **Explanations.** Per-payment TreeSHAP (`pred_contrib`) is turned into plain-language reason codes, such as "Payee received money from 3 other customers this week".
 - **Drift.** PSI runs on every feature and on the score, plus live coverage of the conformal guarantee. Launch the held-out *crypto cash-out* attack and watch it fire.
+- **Honest about what it can't do.** First-party fraud (a customer disputing their own genuine purchase) looks exactly like a normal payment at payment time. These cases stay labelled as fraud, and Argus catches 0% of them, in the open. Banks catch them at dispute time instead; see the [model card](MODEL_CARD.md).
+- **Never a blank demo.** A GitHub Actions job pings the free API every 10 minutes so it stays awake. If it is asleep anyway, the site shows a real recording of the live system (`scripts/snapshot.py`) with a banner, and switches to live on its own.
+- **Tested in CI.** Every push runs the tests (leakage, train/serve parity, scoring, API and latency budget), then type-check, lint and a production build of the site.
+
+![Model page: evaluation on unseen days and on real card payments](docs/img/model.png)
 
 ## Architecture
 
@@ -49,7 +95,9 @@ Next.js 16 + Tailwind 4 dashboard: Live monitor · Alerts · Model · Drift · P
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # Windows; use .venv/bin on macOS/Linux
 python -m argus.data                 # ~780k simulated payments -> data/transactions.parquet
 python -m argus.train --trials 12    # Optuna + LightGBM + calibration + conformal -> artifacts/
-python -m pytest tests               # leakage and determinism tests
+python -m pytest tests -s            # leakage, parity, API and latency tests
+python -m argus.benchmark_real       # real-data benchmark (download OpenML dataset 1597 to data/real/creditcard.pq)
+python scripts/snapshot.py           # re-record the fallback the site shows while the API wakes
 uvicorn api.main:app --port 8000
 cd web && npm install && npm run dev # http://localhost:3000
 ```
@@ -59,4 +107,4 @@ cd web && npm install && npm run dev # http://localhost:3000
 - **API:** Render free web service from `render.yaml` (Docker), or any container host (`Dockerfile`).
 - **Web:** Vercel, with `NEXT_PUBLIC_ARGUS_API` set to the API URL.
 
-All data is synthetic. No real customer data is used anywhere.
+The deployed model is trained only on synthetic data. The real-data benchmark uses the public, PCA-anonymised ULB dataset (Dal Pozzolo et al., 2015). No personal data is stored or shown.

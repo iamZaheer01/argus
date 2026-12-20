@@ -43,7 +43,7 @@ export function TopBar() {
         <span className="measured hidden shrink-0 text-sm sm:inline">
           {up === null ? <span className="text-muted">API checking</span>
             : up ? <span className="text-cool">API up</span>
-            : <span className="text-bad">API waking up</span>}
+            : <span className="text-accent">API waking up</span>}
         </span>
       </div>
     </header>

@@ -43,6 +43,9 @@ class LiveBank:
         self.scorer = Scorer()
         self.reference = json.loads((ART / "reference.json").read_text())
         self.metrics = json.loads((ART / "metrics.json").read_text())
+        real = ART / "real_benchmark.json"          # the same method run on real card payments
+        if real.exists():
+            self.metrics["real"] = json.loads(real.read_text())
         self.world = World(SimConfig(seed=2026))
         self.fe = FeatureEngine()
         self.recent: deque = deque(maxlen=300)

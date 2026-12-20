@@ -27,6 +27,7 @@ export default function LiveMonitor() {
         right={<>
           {clock && <span className="measured text-sm text-cool">{clock.day}, {clock.t} sim time</span>}
           {status === "live" ? <Chip tone="ok">Streaming {s?.tps ?? 0} tx/s</Chip>
+            : status === "snapshot" ? <Chip tone="review">Recording</Chip>
             : status === "connecting" ? <Chip>Connecting</Chip> : <Chip tone="bad">Offline</Chip>}
         </>}
       />

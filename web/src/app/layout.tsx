@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Mono, Host_Grotesk } from "next/font/google";
 import { Theme } from "@astryxdesign/core/theme";
 import { defaultThemeSlug, themes } from "../astryx-themes";
+import { SnapshotBanner } from "@/components/SnapshotBanner";
 import { TopBar } from "@/components/TopBar";
 
 const host = Host_Grotesk({ variable: "--font-host", subsets: ["latin"], weight: ["400", "500"] });
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Theme theme={themes[defaultThemeSlug]} mode="dark">
           <TopBar />
-          <main className="container flex flex-col gap-8 pb-16 pt-8">{children}</main>
+          <main className="container flex flex-col gap-8 pb-16 pt-8"><SnapshotBanner />{children}</main>
         </Theme>
       </body>
     </html>

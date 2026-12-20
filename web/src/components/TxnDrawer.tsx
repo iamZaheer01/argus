@@ -39,7 +39,7 @@ export function TxnDrawer({ id, onClose, thresholds }: { id: string | null; onCl
     ["Channel", t.channel === "in_store" ? "Card, in store" : t.channel === "online" ? `Card, online, ${t.category.replace(/_/g, " ")}` : "Bank transfer"],
     ...(t.payee_id ? [["Payee", `${t.payee_id}${n(f.payee_account_age_days) != null ? `, account ${f.payee_account_age_days} days old` : ""}`] as [string, string]] : []),
     ...(t.payee_id ? [["Name check", String(f.cop_result ?? "none").replace("_", " "), f.cop_result !== "match"] as [string, string, boolean]] : []),
-    ...(t.device_id ? [["Device", `${t.device_id}, ${f.device_known === 1 ? `known for ${(n(f.device_age_days) ?? 0).toFixed(0)}+ days` : "never seen before"}`, f.device_known === 0] as [string, string, boolean]] : []),
+    ...(t.device_id ? [["Device", `${t.device_id}, ${deviceAge(f.device_known, n(f.device_age_days))}`, f.device_known === 0 || (n(f.device_age_days) ?? 99) < 1] as [string, string, boolean]] : []),
     ["Location", `${t.ip_country ?? "in store"}${n(f.km_from_home) != null ? `, ${Math.round(n(f.km_from_home)!)} km from the usual area` : ""}`],
     ["Payments in the last hour", String(f.cust_txn_1h ?? 0)],
   ] : [];
@@ -121,4 +121,14 @@ export function TxnDrawer({ id, onClose, thresholds }: { id: string | null; onCl
       </div>
     </Drawer>
   );
+}
+
+/** The device in words, matching the reason texts: hours and days, never "0+ days". */
+function deviceAge(known: unknown, days: number | null): string {
+  if (known !== 1) return "never seen before";
+  if (days == null) return "seen before";
+  if (days < 1 / 24) return "first seen less than an hour ago";
+  if (days < 1) return "first seen today";
+  const d = Math.round(days);
+  return `used for ${d} day${d === 1 ? "" : "s"}`;
 }

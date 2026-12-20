@@ -11,7 +11,7 @@ export function Feed({ txns, onSelect, selected, loading = false, empty = "Waiti
     <div className="min-h-0 flex-1 overflow-auto">
       <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
         <colgroup>
-          <col className="w-[88px]" /><col /><col className="w-[84px]" />
+          <col className="w-[104px]" /><col /><col className="w-[84px]" />
           <col className="w-[104px]" /><col className="w-[112px]" /><col className="w-[100px]" />
         </colgroup>
         <thead className="sticky top-0 z-10 bg-paper-2">
