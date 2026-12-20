@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, DecisionPill, Offline, PageHeader, Panel, ReasonRow } from "@/components/ui";
+import { NumberInput } from "@astryxdesign/core/NumberInput";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Button, DecisionChip, Offline, PageHeader, Panel, ReasonRow } from "@/components/ui";
 import { getJSON, postJSON, type Decision, type Reason, type Summary } from "@/lib/api";
 import { gbp, risk as fmtRisk } from "@/lib/format";
 
@@ -14,21 +17,18 @@ const PRESETS = {
   takeover: { channel: "transfer", amount: 1800, payee: "mule", cop: "match", payeeAge: 20, newDevice: true, country: "RO", category: "electronics" },
 };
 
-function Seg<T extends string>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
+function Seg({ label, options, value, onChange }: { label: string; options: [string, string][]; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <span className="label">{label}</span>
-      <div className="flex gap-1 rounded-md bg-raised p-1">
-        {options.map(([v, l]) => (
-          <button key={v} onClick={() => onChange(v)}
-            className={`flex-1 rounded-md py-1.5 text-[13px] transition-colors ${value === v ? "bg-hover font-medium text-fg" : "text-fg-2 hover:text-fg"}`}>{l}</button>
-        ))}
-      </div>
+      <SegmentedControl label={label} layout="fill" value={value} onChange={onChange}>
+        {options.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+      </SegmentedControl>
     </div>
   );
 }
 
-/** Figma: 05 · Playground */
+/** Craft one payment for a real simulated customer and see the decision and its reasons. */
 export default function Playground() {
   const [custs, setCusts] = useState<Cust[]>([]);
   const [s, setS] = useState<Summary | null>(null);
@@ -40,8 +40,13 @@ export default function Playground() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    getJSON<Cust[]>("/api/customers/sample?n=8").then((c) => { setCusts(c); setCid(c[0]?.customer_id ?? ""); }).catch(() => setOffline(true));
-    getJSON<Summary>("/api/live/summary").then(setS).catch(() => {});
+    let alive = true;
+    const load = () => getJSON<Cust[]>("/api/customers/sample?n=8")
+      .then((c) => { if (!alive) return; setCusts(c); setCid(c[0]?.customer_id ?? ""); setOffline(false); })
+      .catch(() => { if (alive) { setOffline(true); setTimeout(load, 8000); } });
+    load();
+    getJSON<Summary>("/api/live/summary").then((x) => alive && setS(x)).catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   const cust = custs.find((c) => c.customer_id === cid);
@@ -69,36 +74,26 @@ export default function Playground() {
 
   return (
     <>
-      <PageHeader title="Playground" subtitle="Craft a payment for a real simulated customer and see how Argus decides, and why." />
+      <PageHeader title="Playground" subtitle="Build a payment for a real simulated customer and see how Argus decides, and why. Scoring here never changes the customer's history." />
       {offline && <Offline />}
-      <div className="grid flex-1 gap-6 xl:grid-cols-[520px_1fr]">
-        <Panel title="Payment" bodyClass="px-6 pb-6 flex flex-col gap-[18px]">
-          <div className="flex flex-col gap-1.5">
-            <span className="label">Customer</span>
-            <select value={cid} onChange={(e) => setCid(e.target.value)}
-              className="rounded-md border border-line-strong bg-raised px-3 py-2 text-[13px] outline-none focus:border-brand">
-              {custs.map((c) => <option key={c.customer_id} value={c.customer_id}>{c.customer_id} · {c.history} payments · typical {gbp(c.typical_amount)}</option>)}
-            </select>
-          </div>
+      <div className="grid flex-1 gap-6 xl:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+        <Panel title="The payment" right={
+          <div className="flex gap-2">
+            <Button size="sm" variant="ghost" label="Classic scam" onClick={() => setF(PRESETS.scam)} />
+            <Button size="sm" variant="ghost" label="Takeover" onClick={() => setF(PRESETS.takeover)} />
+            <Button size="sm" variant="ghost" label="Normal" onClick={() => setF(PRESETS.normal)} />
+          </div>} bodyClass="flex flex-col gap-5 p-6">
+          <Selector label="Customer" value={cid || undefined} onChange={(v) => v && setCid(v)} placeholder="Loading customers"
+            options={custs.map((c) => ({ value: c.customer_id, label: c.customer_id, description: `${c.history} payments, usually about ${gbp(c.typical_amount)}` }))} />
           <Seg label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={[["in_store", "In store"], ["online", "Online"], ["transfer", "Transfer"]]} />
-          <div className="flex flex-col gap-1.5">
-            <span className="label">Amount (£)</span>
-            <input type="number" min={1} value={f.amount} onChange={(e) => set("amount", Number(e.target.value))}
-              className="tabular rounded-md border border-line-strong bg-raised px-3 py-2 font-mono text-[13px] outline-none focus:border-brand" />
-          </div>
+          <NumberInput label="Amount in pounds" value={f.amount} min={1} onChange={(v) => set("amount", v)} />
           {f.channel === "transfer" ? (<>
-            <Seg label="Payee" value={f.payee} onChange={(v) => set("payee", v)} options={[["known", "Paid before"], ["new", "New person"], ["mule", "Shared mule acct"]]} />
+            <Seg label="Payee" value={f.payee} onChange={(v) => set("payee", v)} options={[["known", "Paid before"], ["new", "New person"], ["mule", "Shared mule"]]} />
             {f.payee !== "known" && <>
               <Seg label="Name check (Confirmation of Payee)" value={f.cop} onChange={(v) => set("cop", v)} options={[["match", "Match"], ["close_match", "Close"], ["no_match", "No match"]]} />
-              {f.payee === "new" ? (
-                <div className="flex flex-col gap-1.5">
-                  <span className="label">Payee account age (days)</span>
-                  <input type="number" min={0} value={f.payeeAge} onChange={(e) => set("payeeAge", Number(e.target.value))}
-                    className="tabular rounded-md border border-line-strong bg-raised px-3 py-2 font-mono text-[13px] outline-none focus:border-brand" />
-                </div>
-              ) : (
-                <p className="text-xs leading-[18px] text-fg-3">Uses the live mule account that has received money from the most other customers this week, as fraud rings reuse them.</p>
-              )}
+              {f.payee === "new"
+                ? <NumberInput label="Payee account age in days" value={f.payeeAge} min={0} onChange={(v) => set("payeeAge", v)} />
+                : <p className="text-sm leading-5 text-muted">Uses the live mule account that has received money from the most other customers this week, the way fraud rings reuse them.</p>}
             </>}
           </>) : (
             <Seg label="Category" value={f.category} onChange={(v) => set("category", v)}
@@ -108,45 +103,41 @@ export default function Playground() {
             <Seg label="Device" value={f.newDevice ? "new" : "usual"} onChange={(v) => set("newDevice", v === "new")} options={[["usual", "Usual phone"], ["new", "New device"]]} />
             <Seg label="Connecting from" value={f.country} onChange={(v) => set("country", v)} options={[["GB", "UK"], ["FR", "France"], ["RO", "Romania"], ["SG", "Singapore"]]} />
           </>}
-          <div className="flex-1" />
-          <div className="flex flex-wrap justify-between gap-2">
-            <div className="flex gap-2">
-              <Button onClick={() => setF(PRESETS.scam)}>Classic scam</Button>
-              <Button onClick={() => setF(PRESETS.takeover)}>Takeover</Button>
-              <Button onClick={() => setF(PRESETS.normal)}>Normal</Button>
-            </div>
-            <Button variant="primary" onClick={score} disabled={!cid}>Score payment</Button>
-          </div>
+          <Button variant="primary" label="Score this payment" isDisabled={!cid} clickAction={score} />
         </Panel>
 
-        <Panel title="Argus's decision" right={ms != null && <span className="font-mono text-xs text-fg-3">round trip {ms.toFixed(0)} ms</span>} bodyClass="px-6 pb-6 flex flex-col gap-[18px]">
-          {err && <p className="text-[13px] text-warn">{err}</p>}
-          {!res ? <p className="text-[13px] text-fg-3">Pick a preset or build your own, then hit <span className="text-fg">Score payment</span>.</p> : (<>
-            <div className="flex flex-col gap-2.5 rounded-[14px] bg-raised p-[18px]">
-              <div className="flex items-center gap-3">
-                <span className="tabular font-mono text-[26px] font-medium">{fmtRisk(res.risk)}</span>
-                <DecisionPill d={res.decision} />
+        <Panel title="Argus decides" right={ms != null && <span className="measured text-[13px] text-muted">round trip <span className="text-cool">{ms.toFixed(0)} ms</span></span>} bodyClass="flex flex-col gap-6 p-6">
+          {err && <p className="text-sm text-bad">{err}</p>}
+          {!res ? (
+            <div className="flex flex-1 flex-col items-start justify-center gap-2 py-10">
+              <p className="text-lg text-ink">No payment scored yet.</p>
+              <p className="max-w-[46ch] text-muted">Pick a preset or build your own on the left, then press Score this payment. The decision, its score and the reasons land here.</p>
+            </div>
+          ) : (<>
+            <div className="flex flex-col gap-4 rounded-card bg-paper-3 p-5">
+              <div className="flex items-end gap-4">
+                <span className="reading text-[clamp(3rem,6vw,4.5rem)] text-cool">{fmtRisk(res.risk)}</span>
+                <span className="pb-2"><DecisionChip d={res.decision} /></span>
               </div>
               {th && (
-                <div className="relative mt-1 h-2.5">
-                  <div className="absolute left-0 top-0.5 h-1.5 rounded-full bg-ok/85" style={{ width: `calc(${th.review * 100}% - 2px)` }} />
-                  <div className="absolute top-0.5 h-1.5 rounded-full bg-warn/85" style={{ left: `${th.review * 100}%`, width: `calc(${(th.block - th.review) * 100}% - 2px)` }} />
-                  <div className="absolute top-0.5 h-1.5 rounded-full bg-bad/85" style={{ left: `${th.block * 100}%`, right: 0 }} />
-                  <div className="absolute -top-0.5 size-3.5 -translate-x-1/2 rounded-full border-[3px] border-canvas bg-fg" style={{ left: `${res.risk * 100}%` }} />
+                <div className="relative h-3" aria-hidden>
+                  <span className="absolute left-0 top-1 h-1 rounded-full bg-ok/70" style={{ width: `calc(${th.review * 100}% - 2px)` }} />
+                  <span className="absolute top-1 h-1 rounded-full bg-accent" style={{ left: `${th.review * 100}%`, width: `calc(${(th.block - th.review) * 100}% - 2px)` }} />
+                  <span className="absolute top-1 h-1 rounded-full bg-bad" style={{ left: `${th.block * 100}%`, right: 0 }} />
+                  <span className="absolute top-0 size-3 -translate-x-1/2 rounded-full border-2 border-paper-3 bg-ink" style={{ left: `${res.risk * 100}%` }} />
                 </div>
               )}
-              {th && <div className="flex justify-between font-mono text-xs text-fg-3"><span>approve &lt; {th.review.toFixed(2)}</span><span>review</span><span>block ≥ {th.block.toFixed(2)}</span></div>}
+              {th && <div className="measured flex justify-between text-[13px] text-muted"><span>approve below {th.review.toFixed(2)}</span><span>review</span><span>block from {th.block.toFixed(2)}</span></div>}
             </div>
-            {cust && <p className="text-[13px] leading-5 text-fg-2">
+            {cust && <p className="text-[15px] leading-6 text-ink-2">
               {cust.customer_id} usually spends about {gbp(cust.typical_amount)}; this is {gbp(Number(f.amount))}
-              {res.features.amount_z != null && ` (${Number(res.features.amount_z).toFixed(1)} std from their normal)`}.
+              {res.features.amount_z != null && `, ${Number(res.features.amount_z).toFixed(1)} standard deviations from their normal`}.
             </p>}
-            <span className="label">Top reasons</span>
-            {res.reasons.length ? res.reasons.map((r) => <ReasonRow key={r.feature} r={r} max={max} />)
-              : <p className="text-[13px] text-fg-2">Nothing raised the risk: this looks like a normal payment for this customer.</p>}
-            <div className="rounded-[10px] bg-brand-soft px-3 py-2.5 text-[13px] leading-5 text-fg-2">
-              Scoring here never changes the customer&apos;s history: features are computed against the live state with <code className="font-mono">update=False</code>.
-            </div>
+            <section className="flex flex-col gap-4">
+              <h3 className="text-base font-medium">Top reasons</h3>
+              {res.reasons.length ? res.reasons.map((r) => <ReasonRow key={r.feature} r={r} max={max} />)
+                : <p className="text-sm text-muted">Nothing raised the risk: this looks like a normal payment for this customer.</p>}
+            </section>
           </>)}
         </Panel>
       </div>

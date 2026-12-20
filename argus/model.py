@@ -37,6 +37,9 @@ def reason_text(f: str, v) -> str:
         "ip_country_new": lambda: "First time seen from this country" if v == 1 else "",
         "speed_kmh": lambda: f"Implied travel speed {v:,.0f} km/h since last payment" if not nan else "",
         "km_from_home": lambda: f"{v:,.0f} km from the customer's usual area" if not nan else "",
+        "cust_txn_7d": lambda: f"{int(v)} payments from this customer this week" if not nan and v else "",
+        "cust_n_devices_7d": lambda: f"{int(v)} different devices used this week" if not nan and v > 1 else "",
+        "km_from_last": lambda: f"{v:,.0f} km from where they last paid" if not nan and v >= 1 else "",
         "amount_z": lambda: f"Amount is {v:.1f} std above this customer's normal" if not nan and v > 0.5 else "",
         "amount_to_max_transfer": lambda: f"{v:.1f}x the customer's largest previous transfer" if not nan else "",
         "amount_to_max_7d": lambda: f"{v:.1f}x the customer's largest payment this week" if not nan else "",
@@ -55,7 +58,9 @@ def reason_text(f: str, v) -> str:
         "cust_new_payees_24h": lambda: f"{int(v)} new payees added in 24h" if not nan else "",
         "log_secs_since_last": lambda: "Rapid succession of payments" if not nan and v < 6 else "",
         "cust_history_len": lambda: "Little history on this account" if not nan and v < 20 else "",
-        "device_age_days": lambda: f"Device first seen {v:.1f} days ago" if not nan and v < 7 else "",
+        "device_age_days": lambda: ("Device first seen less than an hour ago" if v < 1 / 24 else
+                                    "Device first seen today" if v < 1 else
+                                    f"Device first seen {v:.0f} day{'' if round(v) == 1 else 's'} ago") if not nan and v < 7 else "",
     }
     make = texts.get(f)
     if make is None:

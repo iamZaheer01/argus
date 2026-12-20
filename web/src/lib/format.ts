@@ -1,4 +1,4 @@
-import type { Decision, Txn } from "./api";
+import type { Txn } from "./api";
 
 export const gbp = (x: number, digits?: number) =>
   "£" + x.toLocaleString("en-GB", {
@@ -20,7 +20,6 @@ export const simClock = (iso: string) => {
   return { day, t };
 };
 
-export const tone: Record<Decision, "ok" | "warn" | "bad"> = { approve: "ok", review: "warn", block: "bad" };
 
 const CAT: Record<string, string> = {
   digital_goods: "Digital goods", gift_cards: "Gift cards", crypto_exchange: "Crypto exchange",
@@ -34,12 +33,12 @@ export function describe(t: Txn): string {
     if (f?.payee_new === 1) parts.push("new payee");
     if (f?.cop_result === "no_match") parts.push("name mismatch");
     if (f?.device_new) parts.push("new device");
-    return parts.join(" · ");
+    return parts.join(", ");
   }
   const parts = [cap(t.category), t.channel === "in_store" ? "in store" : "online"];
   if (f?.device_new) parts.push("new device");
   if (f?.ip_foreign) parts.push("foreign IP");
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
 export const FRAUD_LABEL: Record<string, string> = {

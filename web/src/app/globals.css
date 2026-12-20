@@ -1,60 +1,40 @@
-@import "tailwindcss";
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Console (deal 3/3, seed real-time-payment-fraud-monitoring-f9d6·c4c70265·2026-12-20·r0) · redesign: full
+ * nav: top bar, wordmark + six destinations + the stream reading · signature: the live ledger under one large reading (money protected) · states: loading, empty, offline, full · console: graphite
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the stat row reads as a template, so one reading leads at display size and the rest sit as a single seamed band */
+/* Hallmark · waive 26b · Astryx Button, SegmentedControl, Selector and NumberInput draw their own :active and :disabled states · every Argus control is an Astryx component, and the shell links and ledger rows add :active themselves */
+/* Meanings: amber is a person (review = an analyst looks, the one primary control); cool is an instrument (scores, readings, times); ok and bad are status only. */
 
-/* Tokens mirror the Figma "Argus" variable collection 1:1. */
-@theme {
-  --color-canvas: #07090d;
-  --color-surface: #0e131a;
-  --color-raised: #151c26;
-  --color-hover: #1b2430;
-  --color-line: #1f2935;
-  --color-line-strong: #2c3847;
-  --color-fg: #e8edf3;
-  --color-fg-2: #9aa6b5;
-  --color-fg-3: #5f6b7a;
-  --color-brand: #7c5cff;
-  --color-brand-soft: #211a45;
-  --color-ok: #2bd576;
-  --color-ok-soft: #0d2a1d;
-  --color-warn: #ffb020;
-  --color-warn-soft: #30230a;
-  --color-bad: #ff4d5e;
-  --color-bad-soft: #36111a;
-}
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-outlier);
 }
 
-html {
-  color-scheme: dark;
+html { color-scheme: dark; background: var(--color-paper); }
+
+@layer components {
+/* Panels cut from one surface: children sit on paper-2, the 1px gap is the seam. */
+.panels { color: var(--color-ink); display: grid; gap: var(--rule-hair); background: var(--color-rule); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
+.panels > * { background: var(--color-paper-2); color: var(--color-ink); min-width: 0; }
+
+/* What an instrument measured. */
+.measured { font-family: var(--font-outlier); font-variant-numeric: tabular-nums slashed-zero; }
+.reading { font-family: var(--font-outlier); font-variant-numeric: tabular-nums slashed-zero; font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: var(--color-ink); }
+
+/* Labels: the body face a step smaller, sentence case, untracked. */
+.label { font-size: var(--text-sm); line-height: 1.4; font-weight: 500; color: var(--color-muted); }
+
+.link { text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.18em; transition: color var(--dur-short) var(--ease-out); }
+.link:hover { color: var(--color-accent); }
 }
 
-body {
-  background: var(--color-canvas);
-  color: var(--color-fg);
-}
-
-.label {
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-fg-3);
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-@keyframes flash-in {
-  from { background-color: rgb(124 92 255 / 0.14); }
-  to { background-color: transparent; }
-}
-.row-new {
-  animation: flash-in 1.2s ease-out;
-}
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #1f2935; border-radius: 8px; border: 2px solid #07090d; }
+/* Astryx controls sit on the same hairlines. */
+[data-astryx-theme] .astryx-button { transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }

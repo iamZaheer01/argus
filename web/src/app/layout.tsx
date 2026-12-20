@@ -1,26 +1,28 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { MobileNav, Sidebar } from "@/components/Sidebar";
-import "./globals.css";
+import "./globals.css"; // first: declares the cascade-layer order
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+import type { Metadata } from "next";
+import { Atkinson_Hyperlegible_Mono, Host_Grotesk } from "next/font/google";
+import { Theme } from "@astryxdesign/core/theme";
+import { defaultThemeSlug, themes } from "../astryx-themes";
+import { TopBar } from "@/components/TopBar";
+
+const host = Host_Grotesk({ variable: "--font-host", subsets: ["latin"], weight: ["400", "500"] });
+const atkinson = Atkinson_Hyperlegible_Mono({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "Argus · Real-time payment fraud detection",
+  title: "Argus: real-time payment fraud detection",
   description:
     "A live, explainable fraud detection system: streaming features, LightGBM, conformal decisions, SHAP reason codes and drift monitoring.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full bg-canvas font-sans text-fg">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <MobileNav />
-          <main className="flex min-w-0 flex-1 flex-col gap-6 px-6 pb-6 pt-[22px]">{children}</main>
-        </div>
+    <html lang="en" className={`${host.variable} ${atkinson.variable}`}>
+      <body>
+        <Theme theme={themes[defaultThemeSlug]} mode="dark">
+          <TopBar />
+          <main className="container flex flex-col gap-8 pb-16 pt-8">{children}</main>
+        </Theme>
       </body>
     </html>
   );
