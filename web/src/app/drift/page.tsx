@@ -65,7 +65,7 @@ export default function DriftPage() {
         </Panel>
         <Panel title="Feature stability" right={<span className="label">PSI against training</span>} bodyClass="max-h-[460px] overflow-auto p-0">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-paper-2">
+            <thead className="sticky top-0 bg-paper-2/90 backdrop-blur">
               <tr className="label border-b border-rule">
                 <th scope="col" className="py-2.5 pl-5 text-left font-medium">Feature</th>
                 <th scope="col" className="py-2.5 text-left font-medium">Shift</th>

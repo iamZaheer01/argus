@@ -14,7 +14,7 @@ export function Feed({ txns, onSelect, selected, loading = false, empty = "Waiti
           <col className="w-[104px]" /><col /><col className="w-[84px]" />
           <col className="w-[104px]" /><col className="w-[112px]" /><col className="w-[100px]" />
         </colgroup>
-        <thead className="sticky top-0 z-10 bg-paper-2">
+        <thead className="sticky top-0 z-10 bg-paper-2/90 backdrop-blur">
           <tr className="label border-b border-rule">
             <th scope="col" className="py-2.5 pl-5 font-medium">Time</th>
             <th scope="col" className="py-2.5 font-medium">What</th>
@@ -31,7 +31,7 @@ export function Feed({ txns, onSelect, selected, loading = false, empty = "Waiti
               <tr key={t.txn_id} tabIndex={0} aria-selected={on}
                 onClick={() => onSelect(t.txn_id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect(t.txn_id))}
-                className={`h-11 cursor-pointer border-b border-rule text-sm outline-offset-[-2px] transition-colors duration-150 hover:bg-paper-3 active:bg-paper-3 ${on ? "bg-paper-3 shadow-[inset_2px_0_0_var(--color-accent)]" : ""}`}>
+                className={`h-11 cursor-pointer border-b border-rule text-sm outline-offset-[-2px] transition-colors duration-150 hover:bg-paper-3/60 active:bg-paper-3/60 ${on ? "bg-paper-3/70 shadow-[inset_2px_0_0_var(--color-accent)]" : ""}`}>
                 <td className="measured pl-5 pr-3 text-[13px] text-muted">{simClock(t.time).t}</td>
                 <td className="truncate pr-3 text-ink-2" title={t.txn_id}>
                   {describe(t)}

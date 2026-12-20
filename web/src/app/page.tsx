@@ -35,7 +35,7 @@ export default function LiveMonitor() {
       {status === "offline" && <Offline />}
 
       <section aria-label="Headline readings" className="panels md:grid-cols-[1.35fr_1fr_1fr]">
-        <div className="md:row-span-2">
+        <div className="lead-cell md:row-span-2">
           <Reading large label="Fraud money stopped"
             value={s ? gbp(s.fraud_amount_prevented, 0) : "£0"}
             context={s ? `${gbp(s.fraud_amount_missed, 0)} got through. Labels arrive one sim-hour after each payment, like a chargeback would.` : "Waiting for the first labels."} />

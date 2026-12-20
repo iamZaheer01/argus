@@ -35,7 +35,7 @@ export function Reading({ label, value, context, tone, large = false }:
   return (
     <div className={`flex min-w-0 flex-col justify-between gap-3 ${large ? "p-6" : "p-5"}`}>
       <span className="label">{label}</span>
-      <span className={`reading truncate ${large ? "text-[clamp(2.75rem,5vw,4.25rem)]" : "text-[1.75rem]"} ${color}`}>{value}</span>
+      <span className={`reading truncate ${large ? "text-[clamp(3rem,6vw,5.25rem)]" : "text-[1.75rem]"} ${color}`}>{value}</span>
       {context && <span className="text-sm leading-5 text-muted">{context}</span>}
     </div>
   );
@@ -44,7 +44,7 @@ export function Reading({ label, value, context, tone, large = false }:
 export function Panel({ title, right, children, className = "", bodyClass = "p-5" }:
   { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; bodyClass?: string }) {
   return (
-    <section className={`flex min-w-0 flex-col overflow-hidden rounded-card border border-rule bg-paper-2 ${className}`}>
+    <section className={`flex min-w-0 flex-col overflow-hidden rounded-card border border-rule glass ${className}`}>
       {(title || right) && (
         <header className="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-2.5">
           <h2 className="text-base font-medium tracking-[-0.01em]">{title}</h2>
@@ -83,9 +83,9 @@ export function ReasonRow({ r, max }: { r: Reason; max: number }) {
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle: ReactNode; right?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-      <div className="flex min-w-0 flex-col gap-2">
-        <h1 className="text-[clamp(1.75rem,3vw,2.25rem)]">{title}</h1>
-        <p className="max-w-[62ch] text-base text-muted">{subtitle}</p>
+      <div className="on-stream flex min-w-0 flex-col gap-2">
+        <h1 className="text-[clamp(2.25rem,4.4vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.035em]">{title}</h1>
+        <p className="max-w-[62ch] text-[1.0625rem] leading-7 text-ink-2/85">{subtitle}</p>
       </div>
       {right && <div className="flex flex-wrap items-center gap-3">{right}</div>}
     </div>

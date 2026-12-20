@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { emitPulse } from "./pulse";
 import { getJSON, loadSnapshot, snapshotStore, WS_URL, type Summary, type Txn } from "./api";
 
 const MAX = 200;
@@ -52,6 +53,7 @@ export function useLive(paused = false) {
           setRisks([...incoming].reverse().map((t) => ({ risk: t.risk, decision: t.decision })).slice(-80));
           return;
         }
+        emitPulse(incoming.map((t) => ({ decision: t.decision, risk: t.risk })));
         setRisks((r) => [...r, ...[...incoming].reverse().map((t) => ({ risk: t.risk, decision: t.decision }))].slice(-80));
         if (!pausedRef.current) setTxns((prev) => {
           const seen = new Set(incoming.map((t) => t.txn_id));
