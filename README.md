@@ -107,27 +107,9 @@ It's tested on the last 9.6 hours (73,766 payments, 98 fraud) against logistic r
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    SIM["Agent-based bank simulator<br/>customers, merchants, fraud rings"] --> FE["FeatureEngine<br/>35 streaming features"]
-    FE --> M["LightGBM<br/>+ isotonic calibration"]
-    M --> CP{"Conformal policy"}
-    CP -->|approve| A(["Approve"])
-    CP -->|review| R(["Review queue"])
-    CP -->|block| B(["Block"])
-    M --> SH["TreeSHAP<br/>reason codes"]
-    LBL["Delayed labels<br/>(chargebacks)"] --> DR["Drift monitor<br/>PSI + guarantee coverage"]
-    CP --> DR
-    subgraph API["FastAPI · asyncio clock ×60"]
-      FE
-      M
-      CP
-      SH
-      DR
-    end
-    API -- "WebSocket /ws/stream" --> WEB["Next.js 16 dashboard<br/>Live · Alerts · Model · Drift · Playground"]
-    WEB -- "/api/attack · /api/score" --> API
-```
+<p align="center"><img src="docs/img/architecture.png" alt="Architecture: the simulator feeds the FeatureEngine, then LightGBM with calibration, then the conformal policy, which approves, queues for review or blocks. TreeSHAP gives reasons, the drift monitor compares delayed labels, and FastAPI streams everything over a WebSocket to the Next.js dashboard." width="100%"></p>
+
+<sub>Diagram source: <a href="docs/brand/architecture.mmd">docs/brand/architecture.mmd</a> (Mermaid).</sub>
 
 The training set is built by replaying history through the **same** `FeatureEngine` the API serves with, so training and serving can't drift apart.
 
