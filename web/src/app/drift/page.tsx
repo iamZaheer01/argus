@@ -43,7 +43,7 @@ export default function DriftPage() {
         <Banner status="error" collapsible={false} title="The guarantee no longer holds"
           description={`A novel attack (${FRAUD_LABEL[novel[novel.length - 1].type]}) started at ${simClock(novel[novel.length - 1].sim_time).t} sim time. Live fraud coverage fell below the conformal target. Retrain with the new labels.`} />
       )}
-      <section aria-label="Drift readings" className="panels sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Drift readings" className="panels grid-cols-2 xl:grid-cols-4">
         <Reading label="Score PSI" value={d?.score_psi?.toFixed(3) ?? "0.000"} context={<Chip tone={tone(d?.score_status ?? "insufficient")}>{word(d?.score_status ?? "insufficient")}</Chip>} />
         <Reading label="Features drifting" value={d ? `${drifting}` : "0"} tone={drifting ? "bad" : undefined} context={`${watching} on watch. PSI above 0.25 counts as drift.`} />
         <Reading label="Live fraud coverage" value={pct(d?.conformal.live_fraud_coverage)}
@@ -68,7 +68,7 @@ export default function DriftPage() {
             <thead className="sticky top-0 bg-paper-2/90 backdrop-blur">
               <tr className="label border-b border-rule">
                 <th scope="col" className="py-2.5 pl-5 text-left font-medium">Feature</th>
-                <th scope="col" className="py-2.5 text-left font-medium">Shift</th>
+                <th scope="col" className="hidden py-2.5 text-left font-medium sm:table-cell">Shift</th>
                 <th scope="col" className="py-2.5 text-right font-medium">PSI</th>
                 <th scope="col" className="py-2.5 pl-3 pr-5 text-right font-medium">Status</th>
               </tr>
@@ -76,15 +76,15 @@ export default function DriftPage() {
             <tbody>
               {d?.features.map((f) => (
                 <tr key={f.feature} className="border-b border-rule last:border-b-0">
-                  <th scope="row" className="py-2 pl-5 text-left font-normal text-ink-2">{f.feature.replace(/_/g, " ").replace(/\bcust\b/, "customer").replace(/\bn\b/, "no. of")}</th>
-                  <td className="w-[140px] py-2">
+                  <th scope="row" className="py-2 pl-4 text-left font-normal text-ink-2 sm:pl-5">{f.feature.replace(/_/g, " ").replace(/\bcust\b/, "customer").replace(/\bn\b/, "no. of")}</th>
+                  <td className="hidden w-[140px] py-2 sm:table-cell">
                     <span className="block h-1.5 overflow-hidden rounded-full bg-paper-3">
                       <span className={`block h-full origin-left rounded-full ${f.status === "drift" ? "bg-bad" : f.status === "watch" ? "bg-accent" : "bg-cool/70"}`}
                         style={{ transform: `scaleX(${Math.min(1, (f.psi ?? 0) / 0.5)})` }} />
                     </span>
                   </td>
                   <td className="measured w-[72px] py-2 text-right text-[13px] text-cool">{f.psi?.toFixed(3) ?? "n/a"}</td>
-                  <td className="w-[110px] py-2 pl-3 pr-5 text-right"><Chip tone={tone(f.status)}>{word(f.status)}</Chip></td>
+                  <td className="w-[92px] py-2 pl-3 pr-4 text-right sm:w-[110px] sm:pr-5"><Chip tone={tone(f.status)}>{word(f.status)}</Chip></td>
                 </tr>
               ))}
               {!d && <tr><td colSpan={4} className="px-5 py-12 text-center text-muted">Loading the drift report.</td></tr>}

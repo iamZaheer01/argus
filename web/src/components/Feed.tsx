@@ -8,8 +8,43 @@ import { Chip, DecisionChip, RiskBar, Skeleton } from "./ui";
 export function Feed({ txns, onSelect, selected, loading = false, empty = "Waiting for the first payments." }:
   { txns: Txn[]; onSelect: (id: string) => void; selected?: string | null; loading?: boolean; empty?: string }) {
   return (
-    <div className="min-h-0 flex-1 overflow-auto">
-      <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+    <div className="max-h-[560px] min-h-0 flex-1 overflow-auto md:max-h-none">
+      {/* Phones: each payment is a two-line card, the decision always in view. */}
+      <ul className="md:hidden">
+        {txns.map((t) => {
+          const on = selected === t.txn_id;
+          return (
+            <li key={t.txn_id} className="border-b border-rule">
+              <button type="button" onClick={() => onSelect(t.txn_id)} aria-pressed={on}
+                className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors duration-150 active:bg-paper-3/60 ${on ? "bg-paper-3/70 shadow-[inset_2px_0_0_var(--color-accent)]" : ""}`}>
+                <span className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate text-[15px] text-ink-2">
+                    {describe(t)}
+                    {t.label?.is_fraud === 1 && <Chip tone="bad" className="ml-2">Fraud</Chip>}
+                  </span>
+                  <DecisionChip d={t.decision} />
+                </span>
+                <span className="measured flex items-center justify-between gap-3 text-[13px] text-muted">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span>{simClock(t.time).t}</span>
+                    <RiskBar value={t.risk} d={t.decision} width={28} />
+                    <span className="text-cool">{risk(t.risk)}</span>
+                  </span>
+                  <span className="text-ink">{gbp(t.amount, 2)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        {txns.length === 0 && loading && Array.from({ length: 6 }, (_, i) => (
+          <li key={i} className="flex flex-col gap-2.5 border-b border-rule px-4 py-3.5">
+            <Skeleton className="h-3.5 w-44" /><Skeleton className="h-3 w-56" />
+          </li>
+        ))}
+        {txns.length === 0 && !loading && <li className="px-4 py-14 text-center text-sm text-muted">{empty}</li>}
+      </ul>
+
+      <table className="hidden w-full min-w-[640px] table-fixed border-collapse text-left md:table">
         <colgroup>
           <col className="w-[104px]" /><col /><col className="w-[84px]" />
           <col className="w-[104px]" /><col className="w-[112px]" /><col className="w-[100px]" />

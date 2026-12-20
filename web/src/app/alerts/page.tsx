@@ -34,7 +34,7 @@ export default function Alerts() {
         right={labelled.length > 0 && <Chip tone="cool">{tp} of {labelled.length} confirmed fraud</Chip>} />
       {offline && <Offline />}
       {types.length > 0 && (
-        <section aria-label="Caught by attack type" className="panels sm:[grid-template-columns:var(--cols)]"
+        <section aria-label="Caught by attack type" className="panels grid-cols-2 sm:[grid-template-columns:var(--cols)]"
           style={{ "--cols": `repeat(${types.length}, minmax(0, 1fr))` } as React.CSSProperties}>
           {types.map(([k, v]) => (
             <Reading key={k} label={FRAUD_LABEL[k] ?? k} value={pct(v.caught / Math.max(1, v.n), 0)}

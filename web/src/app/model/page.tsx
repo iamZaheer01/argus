@@ -22,7 +22,7 @@ export default function ModelPage() {
   if (!m) return (<>
     <PageHeader title={TITLE} subtitle="Loading the evaluation report." />
     {err && <Offline />}
-    <section className="panels md:grid-cols-[1.35fr_1fr_1fr]">
+    <section className="panels grid-cols-2 md:grid-cols-[1.35fr_1fr_1fr]">
       {Array.from({ length: 5 }, (_, i) => <div key={i} className="flex flex-col gap-4 p-5"><Skeleton className="h-3 w-24" /><Skeleton className="h-7 w-28" /></div>)}
     </section>
   </>);
@@ -44,8 +44,8 @@ export default function ModelPage() {
         subtitle={`LightGBM tuned with Optuna, scored on ${days} days it never saw: ${num(test.rows)} payments, ${num(test.fraud)} of them fraud. Every split is by time, never random.`}
         right={<Chip tone="cool">{m.model.n_trees} trees</Chip>} />
 
-      <section aria-label="Headline readings" className="panels md:grid-cols-[1.35fr_1fr_1fr]">
-        <div className="md:row-span-2">
+      <section aria-label="Headline readings" className="panels grid-cols-2 md:grid-cols-[1.35fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1 md:row-span-2">
           <Reading large label={`Saved against hand-written rules, ${days} days`} value={gbp(r.cost.total - v.cost.total, 0)}
             context={`Total cost ${gbp(v.cost.total, 0)} against ${gbp(r.cost.total, 0)} for the rules: missed fraud, analyst reviews and blocked good customers, in pounds.`} />
         </div>

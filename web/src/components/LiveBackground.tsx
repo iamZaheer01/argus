@@ -82,7 +82,7 @@ export function LiveBackground() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = now / 1000;
-      const gx = W * GATE;
+      const gx = W * (W < 640 ? 0.9 : GATE);
 
       // Feed: real payments when the stream is talking, a quiet idle mix otherwise.
       const realActive = now - lastReal < 4000;

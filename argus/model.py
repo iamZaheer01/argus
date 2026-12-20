@@ -19,6 +19,10 @@ def _fmt_money(x):
     return f"£{x:,.0f}" if x >= 10 else f"£{x:,.2f}"
 
 
+# Features that carry the same signal and must surface as one reason.
+SAME_SIGNAL = {"log_amount": "amount"}
+
+
 def reason_text(f: str, v) -> str:
     """Turn a feature + its value into language an analyst (or customer) understands."""
     nan = v is None or (isinstance(v, float) and math.isnan(v))
@@ -26,8 +30,8 @@ def reason_text(f: str, v) -> str:
         "device_known": lambda: "Payment from a device this customer has never used" if v == 0 else "",
         "device_n_customers_7d": lambda: f"Device also used by {int(v)} other account(s) this week" if not nan and v else "",
         "payee_new": lambda: "First ever payment to this payee" if v == 1 else "",
-        "payee_senders_24h": lambda: f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} in 24h" if not nan else "",
-        "payee_senders_7d": lambda: f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} this week" if not nan else "",
+        "payee_senders_24h": lambda: (f"No other customer has paid this payee in 24h" if int(v) == 0 else f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} in 24h") if not nan else "",
+        "payee_senders_7d": lambda: (f"No other customer has paid this payee this week" if int(v) == 0 else f"Payee received money from {int(v)} other customer{'' if int(v) == 1 else 's'} this week") if not nan else "",
         "payee_account_age_days": lambda: f"Payee account is only {int(v)} days old" if not nan and v < 120 else "",
         "cop_result": lambda: {"no_match": "Payee name does NOT match the account (Confirmation of Payee)",
                        "close_match": "Payee name is only a close match"}.get(str(v), ""),
@@ -44,7 +48,7 @@ def reason_text(f: str, v) -> str:
         "amount_to_max_transfer": lambda: f"{v:.1f}x the customer's largest previous transfer" if not nan else "",
         "amount_to_max_7d": lambda: f"{v:.1f}x the customer's largest payment this week" if not nan else "",
         "amount": lambda: f"High amount ({_fmt_money(v)})" if not nan else "",
-        "log_amount": lambda: f"High amount ({_fmt_money(math.exp(v))})" if not nan else "",
+        "log_amount": lambda: f"High amount ({_fmt_money(round(math.exp(v), 2))})" if not nan else "",
         "payee_inflow_24h": lambda: f"Payee received {_fmt_money(v)} from other customers in 24h" if not nan and v else "",
         "cust_amt_sum_24h": lambda: f"{_fmt_money(v)} spent in the last 24h" if not nan else "",
         "cust_transfers_7d": lambda: f"{int(v)} transfers this week" if not nan else "",
@@ -126,7 +130,12 @@ class Scorer:
                 f = FEATURES[j]
                 v = feats[i].get(f)
                 text = reason_text(f, v)
-                if not text or any(r["text"] == text for r in reasons):   # benign state or duplicate (amount/log_amount)
+                if not text:                                             # benign state: nothing to say
+                    continue
+                group = SAME_SIGNAL.get(f, f)
+                twin = next((r for r in reasons if SAME_SIGNAL.get(r["feature"], r["feature"]) == group or r["text"] == text), None)
+                if twin:                                                 # one signal seen twice (amount and log_amount): one reason
+                    twin["impact"] = round(twin["impact"] + float(c[j]), 3)
                     continue
                 reasons.append({"feature": f, "value": None if (isinstance(v, float) and math.isnan(v)) else v,
                                 "impact": round(float(c[j]), 3), "text": text})

@@ -33,9 +33,9 @@ export function Reading({ label, value, context, tone, large = false }:
   { label: string; value: ReactNode; context?: ReactNode; tone?: "ok" | "bad" | "review"; large?: boolean }) {
   const color = tone === "bad" ? "text-bad" : tone === "ok" ? "text-ok" : tone === "review" ? "text-accent" : "text-ink";
   return (
-    <div className={`flex min-w-0 flex-col justify-between gap-3 ${large ? "p-6" : "p-5"}`}>
+    <div className={`flex min-w-0 flex-col justify-between gap-3 ${large ? "p-5 sm:p-6" : "p-4 sm:p-5"}`}>
       <span className="label">{label}</span>
-      <span className={`reading truncate ${large ? "text-[clamp(3rem,6vw,5.25rem)]" : "text-[1.75rem]"} ${color}`}>{value}</span>
+      <span className={`reading truncate ${large ? "text-[clamp(2.75rem,6vw,5.25rem)]" : "text-[1.5rem] sm:text-[1.75rem]"} ${color}`}>{value}</span>
       {context && <span className="text-sm leading-5 text-muted">{context}</span>}
     </div>
   );

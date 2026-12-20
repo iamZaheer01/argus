@@ -21,9 +21,18 @@ function Seg({ label, options, value, onChange }: { label: string; options: [str
   return (
     <div className="flex flex-col gap-2">
       <span className="label">{label}</span>
-      <SegmentedControl label={label} layout="fill" value={value} onChange={onChange}>
-        {options.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
-      </SegmentedControl>
+      <div className={options.length > 3 ? "hidden sm:block" : undefined}>
+        <SegmentedControl label={label} layout="fill" value={value} onChange={onChange}>
+          {options.map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+        </SegmentedControl>
+      </div>
+      {/* Four choices do not fit a phone's width as one strip: a menu reads better there. */}
+      {options.length > 3 && (
+        <div className="sm:hidden">
+          <Selector label={label} isLabelHidden value={value} onChange={(v) => v && onChange(v)}
+            options={options.map(([v, l]) => ({ value: v, label: l }))} />
+        </div>
+      )}
     </div>
   );
 }
@@ -82,13 +91,13 @@ export default function Playground() {
             <Button size="sm" variant="ghost" label="Classic scam" onClick={() => setF(PRESETS.scam)} />
             <Button size="sm" variant="ghost" label="Takeover" onClick={() => setF(PRESETS.takeover)} />
             <Button size="sm" variant="ghost" label="Normal" onClick={() => setF(PRESETS.normal)} />
-          </div>} bodyClass="flex flex-col gap-5 p-6">
+          </div>} bodyClass="flex flex-col gap-5 p-4 sm:p-6">
           <Selector label="Customer" value={cid || undefined} onChange={(v) => v && setCid(v)} placeholder="Loading customers"
             options={custs.map((c) => ({ value: c.customer_id, label: c.customer_id, description: `${c.history} payments, usually about ${gbp(c.typical_amount)}` }))} />
           <Seg label="Channel" value={f.channel} onChange={(v) => set("channel", v)} options={[["in_store", "In store"], ["online", "Online"], ["transfer", "Transfer"]]} />
           <NumberInput label="Amount in pounds" value={f.amount} min={1} onChange={(v) => set("amount", v)} />
           {f.channel === "transfer" ? (<>
-            <Seg label="Payee" value={f.payee} onChange={(v) => set("payee", v)} options={[["known", "Paid before"], ["new", "New person"], ["mule", "Shared mule"]]} />
+            <Seg label="Payee" value={f.payee} onChange={(v) => set("payee", v)} options={[["known", "Known"], ["new", "New"], ["mule", "Mule"]]} />
             {f.payee !== "known" && <>
               <Seg label="Name check (Confirmation of Payee)" value={f.cop} onChange={(v) => set("cop", v)} options={[["match", "Match"], ["close_match", "Close"], ["no_match", "No match"]]} />
               {f.payee === "new"
@@ -100,18 +109,18 @@ export default function Playground() {
               options={[["grocery", "Grocery"], ["electronics", "Electronics"], ["gift_cards", "Gift cards"], ["crypto_exchange", "Crypto"]]} />
           )}
           {f.channel !== "in_store" && <>
-            <Seg label="Device" value={f.newDevice ? "new" : "usual"} onChange={(v) => set("newDevice", v === "new")} options={[["usual", "Usual phone"], ["new", "New device"]]} />
+            <Seg label="Device" value={f.newDevice ? "new" : "usual"} onChange={(v) => set("newDevice", v === "new")} options={[["usual", "Usual"], ["new", "New"]]} />
             <Seg label="Connecting from" value={f.country} onChange={(v) => set("country", v)} options={[["GB", "UK"], ["FR", "France"], ["RO", "Romania"], ["SG", "Singapore"]]} />
           </>}
           <Button variant="primary" label="Score this payment" isDisabled={!cid} clickAction={score} />
         </Panel>
 
-        <Panel title="Argus decides" right={ms != null && <span className="measured text-[13px] text-muted">round trip <span className="text-cool">{ms.toFixed(0)} ms</span></span>} bodyClass="flex flex-col gap-6 p-6">
+        <Panel title="Argus decides" right={ms != null && <span className="measured text-[13px] text-muted">round trip <span className="text-cool">{ms.toFixed(0)} ms</span></span>} bodyClass="flex flex-col gap-6 p-4 sm:p-6">
           {err && <p className="text-sm text-bad">{err}</p>}
           {!res ? (
             <div className="flex flex-1 flex-col items-start justify-center gap-2 py-10">
               <p className="text-lg text-ink">No payment scored yet.</p>
-              <p className="max-w-[46ch] text-muted">Pick a preset or build your own on the left, then press Score this payment. The decision, its score and the reasons land here.</p>
+              <p className="max-w-[46ch] text-muted">Pick a preset or build your own payment, then press Score this payment. The decision, its score and the reasons land here.</p>
             </div>
           ) : (<>
             <div className="flex flex-col gap-4 rounded-card bg-paper-3 p-5">
@@ -127,7 +136,7 @@ export default function Playground() {
                   <span className="absolute top-0 size-3 -translate-x-1/2 rounded-full border-2 border-paper-3 bg-ink" style={{ left: `${res.risk * 100}%` }} />
                 </div>
               )}
-              {th && <div className="measured flex justify-between text-[13px] text-muted"><span>approve below {th.review.toFixed(2)}</span><span>review</span><span>block from {th.block.toFixed(2)}</span></div>}
+              {th && <div className="measured flex justify-between gap-3 text-[13px] leading-5 text-muted"><span>approve below {th.review.toFixed(2)}</span><span className="hidden sm:inline">review</span><span className="text-right">block from {th.block.toFixed(2)}</span></div>}
             </div>
             {cust && <p className="text-[15px] leading-6 text-ink-2">
               {cust.customer_id} usually spends about {gbp(cust.typical_amount)}; this is {gbp(Number(f.amount))}
