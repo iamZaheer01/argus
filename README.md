@@ -40,7 +40,6 @@ Argus is a live, explainable fraud-detection system. It scores every payment of 
 - [Architecture](#architecture)
 - [Run locally](#run-locally)
 - [Deploy](#deploy)
-- [Figma design file](https://www.figma.com/design/9ULVNyES4xCA4IFSPVsh5w)
 
 </details>
 
